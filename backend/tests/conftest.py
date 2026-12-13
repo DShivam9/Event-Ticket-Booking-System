@@ -2,7 +2,7 @@ from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_application_settings
@@ -20,11 +20,22 @@ TestSessionFactory = sessionmaker(
 )
 
 
+@pytest.fixture(scope="session", autouse=True)
+def setup_test_database_schema() -> Generator[None, None, None]:
+    """Create the test database schema once per test session."""
+    BaseDatabaseModel.metadata.drop_all(bind=test_engine)
+    BaseDatabaseModel.metadata.create_all(bind=test_engine)
+    yield
+    BaseDatabaseModel.metadata.drop_all(bind=test_engine)
+
+
 @pytest.fixture()
 def database_session() -> Generator[Session, None, None]:
     """Provide a clean PostgreSQL test database for each test case."""
-    BaseDatabaseModel.metadata.drop_all(bind=test_engine)
-    BaseDatabaseModel.metadata.create_all(bind=test_engine)
+    with test_engine.begin() as connection:
+        connection.execute(
+            text("TRUNCATE TABLE bookings, events, users RESTART IDENTITY CASCADE")
+        )
 
     session = TestSessionFactory()
     try:

@@ -189,3 +189,26 @@ def test_admin_update_and_delete_event(
         headers=admin_auth_headers,
     )
     assert delete_response.status_code == 204
+
+
+def test_create_event_rejects_whitespace_only_fields(
+    test_client: TestClient,
+    admin_auth_headers: dict[str, str],
+) -> None:
+    response = test_client.post(
+        "/api/events",
+        json=build_event_payload(event_code="   ", name="   ", venue="  "),
+        headers=admin_auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_search_events_rejects_inverted_price_range(
+    test_client: TestClient,
+    user_auth_headers: dict[str, str],
+) -> None:
+    response = test_client.get(
+        "/api/events/search?min_price=5000&max_price=1000",
+        headers=user_auth_headers,
+    )
+    assert response.status_code == 400
