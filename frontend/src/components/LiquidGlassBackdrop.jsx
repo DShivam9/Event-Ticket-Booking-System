@@ -15,28 +15,20 @@ const FRAGMENT_SHADER_SOURCE = `
   varying vec2 v_uv;
   uniform float u_time;
   uniform vec2 u_resolution;
-  uniform vec2 u_pointer;
 
   void main() {
-    vec2 uv = v_uv;
     vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
-    vec2 p = (uv - 0.5) * aspect;
-    vec2 pointer = (u_pointer - 0.5) * aspect;
+    vec2 p = (v_uv - 0.5) * aspect;
 
-    // Gentle fluid wave interference for liquid-glass refraction sheen.
-    float waveA = sin(p.x * 2.6 + u_time * 0.35) * cos(p.y * 2.2 - u_time * 0.28);
-    float waveB = sin((p.x + p.y) * 3.1 - u_time * 0.24);
+    // Calm, organic liquid-glass wave refraction without any cursor spotlight.
+    float waveA = sin(p.x * 2.1 + u_time * 0.25) * cos(p.y * 1.9 - u_time * 0.2);
+    float waveB = sin((p.x - p.y) * 2.5 + u_time * 0.18);
     float fluid = (waveA + waveB) * 0.5;
 
-    float pointerDist = length(p - pointer);
-    float pointerGlow = exp(-pointerDist * 2.6) * 0.14;
+    float specularRibbon = smoothstep(0.38, 0.92, fluid) * 0.065;
+    vec3 clearGlass = vec3(1.0, 0.98, 0.96) * specularRibbon;
 
-    float specularBand = smoothstep(0.32, 0.88, fluid) * 0.085;
-    vec3 glassTint = vec3(0.96, 0.88, 0.85) * (specularBand + pointerGlow);
-    vec3 warmDepth = vec3(0.55, 0.16, 0.18) * smoothstep(-0.4, 0.7, fluid) * 0.08;
-
-    float alpha = clamp(specularBand + pointerGlow + 0.04, 0.0, 0.24);
-    gl_FragColor = vec4(glassTint + warmDepth, alpha);
+    gl_FragColor = vec4(clearGlass, specularRibbon);
   }
 `;
 
@@ -108,15 +100,6 @@ export default function LiquidGlassBackdrop() {
     const positionLocation = gl.getAttribLocation(program, "a_position");
     const timeLocation = gl.getUniformLocation(program, "u_time");
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
-    const pointerLocation = gl.getUniformLocation(program, "u_pointer");
-
-    const pointerTarget = { x: 0.5, y: 0.5 };
-    const pointerCurrent = { x: 0.5, y: 0.5 };
-
-    const handlePointerMove = (event) => {
-      pointerTarget.x = event.clientX / Math.max(window.innerWidth, 1);
-      pointerTarget.y = 1.0 - event.clientY / Math.max(window.innerHeight, 1);
-    };
 
     const handleResize = () => {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -128,7 +111,6 @@ export default function LiquidGlassBackdrop() {
     };
 
     handleResize();
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
 
     const prefersReducedMotion =
@@ -140,8 +122,6 @@ export default function LiquidGlassBackdrop() {
 
     const renderFrame = (now) => {
       const elapsedSeconds = (now - startTime) * 0.001;
-      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.08;
-      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.08;
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -153,7 +133,6 @@ export default function LiquidGlassBackdrop() {
 
       gl.uniform1f(timeLocation, elapsedSeconds);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-      gl.uniform2f(pointerLocation, pointerCurrent.x, pointerCurrent.y);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -168,7 +147,6 @@ export default function LiquidGlassBackdrop() {
       if (animationFrameId !== null) {
         window.cancelAnimationFrame(animationFrameId);
       }
-      window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", handleResize);
       gl.deleteBuffer(quadBuffer);
       gl.deleteShader(vertexShader);
@@ -185,9 +163,9 @@ export default function LiquidGlassBackdrop() {
       <img
         src={dashboardBackgroundUrl}
         alt=""
-        className="h-full w-full object-cover object-center opacity-55 scale-[1.02]"
+        className="h-full w-full object-cover object-center opacity-70 scale-[1.02]"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#07080c]/70 via-[#07080c]/55 to-[#07080c]/88" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#09090d]/45 via-[#09090d]/35 to-[#09090d]/70" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );
