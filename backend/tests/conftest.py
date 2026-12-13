@@ -46,3 +46,39 @@ def test_client(database_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(application) as client:
         yield client
     application.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def admin_auth_headers(test_client: TestClient) -> dict[str, str]:
+    """Return Bearer headers for the seeded administrator account."""
+    response = test_client.post(
+        "/api/auth/login",
+        json={
+            "email": settings.admin_email,
+            "password": settings.admin_password,
+        },
+    )
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture()
+def user_auth_headers(test_client: TestClient) -> dict[str, str]:
+    """Register and return Bearer headers for a standard user account."""
+    test_client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Test Buyer",
+            "email": "buyer@example.com",
+            "password": "BuyerPassword123!",
+        },
+    )
+    response = test_client.post(
+        "/api/auth/login",
+        json={
+            "email": "buyer@example.com",
+            "password": "BuyerPassword123!",
+        },
+    )
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
