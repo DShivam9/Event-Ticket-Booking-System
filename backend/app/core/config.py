@@ -16,7 +16,7 @@ class ApplicationSettings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     admin_full_name: str = "System Admin"
-    admin_email: str = "admin@eventbooking.local"
+    admin_email: str = "admin@eventbooking.com"
     admin_password: str = "AdminPassword123!"
 
     model_config = SettingsConfigDict(
