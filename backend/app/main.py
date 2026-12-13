@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth_routes import auth_router
+from app.api.booking_routes import booking_router
 from app.api.event_routes import event_router
 from app.core.config import get_application_settings
 from app.core.database import BaseDatabaseModel, DatabaseSessionFactory, database_engine
@@ -51,6 +52,7 @@ def create_application() -> FastAPI:
 
     application.include_router(auth_router)
     application.include_router(event_router)
+    application.include_router(booking_router)
 
     return application
 
