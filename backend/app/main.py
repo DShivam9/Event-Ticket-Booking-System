@@ -49,6 +49,7 @@ def create_application() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @application.get("/", tags=["Health"])
     @application.get("/api/health", tags=["Health"])
     def check_health() -> dict[str, str]:
         """Return service health status."""
