@@ -36,11 +36,7 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (T
 
 ### 1. Database (PostgreSQL)
 
-Using Docker Compose:
-```bash
-docker compose up -d
-```
-Or using a local PostgreSQL 16 instance, create two databases:
+Create two PostgreSQL databases locally (or use a cloud Postgres instance such as Neon/Supabase):
 - `event_ticket_booking`
 - `event_ticket_booking_test`
 
@@ -88,7 +84,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Test Report
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for full test results (**18/18** backend tests at **96% coverage**, **4/4** frontend integration tests, and **7/7** live browser QA flows).
+See [TEST_REPORT.md](./TEST_REPORT.md) for full test results (**21/21** backend tests at **96% coverage**, **6/6** frontend tests, and live browser QA verification).
 
 ---
 
