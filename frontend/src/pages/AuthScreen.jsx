@@ -109,6 +109,7 @@ export function AuthScreen() {
                 <input
                   id="full-name-input"
                   type="text"
+                  autoComplete="name"
                   required
                   minLength={2}
                   value={fullName}
@@ -135,6 +136,7 @@ export function AuthScreen() {
               <input
                 id="email-input"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -159,6 +161,9 @@ export function AuthScreen() {
               <input
                 id="password-input"
                 type="password"
+                autoComplete={
+                  isRegisterMode ? "new-password" : "current-password"
+                }
                 required
                 minLength={6}
                 value={password}

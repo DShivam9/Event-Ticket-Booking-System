@@ -1,4 +1,10 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   clearStoredSession,
   loadStoredSession,
@@ -36,6 +42,16 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     clearStoredSession();
     setSessionState(null);
+  }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setSessionState(null);
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => {
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    };
   }, []);
 
   const contextValue = {

@@ -94,7 +94,7 @@ function MainApplicationShell() {
         <div
           role="status"
           aria-live="polite"
-          className="toast-enter fixed bottom-20 right-4 left-4 md:left-auto md:bottom-6 md:right-6 z-50 max-w-sm liquid-glass-pill rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
+          className="toast-enter fixed bottom-20 right-4 left-4 md:left-auto md:bottom-6 md:right-6 z-50 max-w-sm liquid-glass-modal rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <CheckCircle2

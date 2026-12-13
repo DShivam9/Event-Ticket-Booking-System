@@ -28,6 +28,18 @@ const EVENT_CATEGORIES = [
   { value: "other", label: "Other" },
 ];
 
+function buildNormalizedSearchFilters(rawFilters) {
+  return {
+    ...rawFilters,
+    min_date: rawFilters.min_date
+      ? new Date(rawFilters.min_date).toISOString()
+      : "",
+    max_date: rawFilters.max_date
+      ? new Date(`${rawFilters.max_date}T23:59:59`).toISOString()
+      : "",
+  };
+}
+
 export function EventsDashboard({ currentUser, onBookingSuccess }) {
   const { accessToken } = useAuth();
   const [eventsList, setEventsList] = useState([]);
@@ -70,15 +82,7 @@ export function EventsDashboard({ currentUser, onBookingSuccess }) {
     setErrorMessage("");
 
     try {
-      const normalizedFilters = {
-        ...filters,
-        min_date: filters.min_date
-          ? new Date(filters.min_date).toISOString()
-          : "",
-        max_date: filters.max_date
-          ? new Date(`${filters.max_date}T23:59:59`).toISOString()
-          : "",
-      };
+      const normalizedFilters = buildNormalizedSearchFilters(filters);
       const results = await searchEventsByFilters(
         normalizedFilters,
         accessToken
@@ -100,7 +104,10 @@ export function EventsDashboard({ currentUser, onBookingSuccess }) {
   const handleConfirmBooking = async (eventId, tickets) => {
     await bookEventTickets(eventId, tickets, accessToken);
     if (isSearchActive) {
-      const refreshed = await searchEventsByFilters(filters, accessToken);
+      const refreshed = await searchEventsByFilters(
+        buildNormalizedSearchFilters(filters),
+        accessToken
+      );
       setEventsList(refreshed);
     } else {
       await loadUpcoming();

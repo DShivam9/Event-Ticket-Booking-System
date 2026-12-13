@@ -17,12 +17,12 @@ export function ConfirmActionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-action-title"
     >
-      <div className="modal-enter w-full max-w-sm liquid-glass-pill rounded-[28px] p-6">
+      <div className="modal-enter w-full max-w-sm liquid-glass-modal rounded-[28px] p-6">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-300/25 bg-rose-500/15 text-rose-200">

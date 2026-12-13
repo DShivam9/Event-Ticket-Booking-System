@@ -35,12 +35,12 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="modal-enter w-full max-w-md liquid-glass-pill rounded-[28px] p-6">
+      <div className="modal-enter w-full max-w-md liquid-glass-modal rounded-[28px] p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h2

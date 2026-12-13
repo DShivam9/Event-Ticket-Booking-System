@@ -51,6 +51,10 @@ async function sendApiRequest(path, options = {}, accessToken = null) {
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
+    if (response.status === 401 && accessToken) {
+      clearStoredSession();
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+    }
     const message =
       (payload && payload.detail) ||
       `Request failed with status ${response.status}`;
@@ -80,11 +84,11 @@ export function loginUserAccount(email, password) {
   });
 }
 
-export function fetchUpcomingEvents(accessToken) {
-  return sendApiRequest("/api/events", { method: "GET" }, accessToken);
+export function fetchUpcomingEvents(accessToken, signal) {
+  return sendApiRequest("/api/events", { method: "GET", signal }, accessToken);
 }
 
-export function searchEventsByFilters(filters, accessToken) {
+export function searchEventsByFilters(filters, accessToken, signal) {
   const queryParams = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== "" && value !== null && value !== undefined) {
@@ -95,7 +99,7 @@ export function searchEventsByFilters(filters, accessToken) {
   const endpoint = queryString
     ? `/api/events/search?${queryString}`
     : "/api/events/search";
-  return sendApiRequest(endpoint, { method: "GET" }, accessToken);
+  return sendApiRequest(endpoint, { method: "GET", signal }, accessToken);
 }
 
 export function createNewEvent(eventPayload, accessToken) {
