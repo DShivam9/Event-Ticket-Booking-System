@@ -5,8 +5,8 @@
 | Suite | Framework | Total Tests | Passed | Failed | Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Backend API** | Pytest + PostgreSQL | 18 | 18 | 0 | **96%** (`467` stmts, `17` missed) |
-| **Frontend SPA** | Vitest + React Testing Library | 4 | 4 | 0 | — |
-| **End-to-End Browser QA** | Chrome DevTools (Live) | 7 flows | 7 | 0 | `19/19` API requests `200`/`201` |
+| **Frontend SPA** | Vitest + React Testing Library | 5 | 5 | 0 | — |
+| **End-to-End Browser QA** | Chrome DevTools (Live) | 5 flows | 5 | 0 | `52/52` network requests `200`/`201`, 0 404s |
 
 ---
 
@@ -66,8 +66,9 @@ TOTAL                                  467     17    96%
 
 ## Frontend Test Suite (`vitest run`)
 
-- `tests/App.test.jsx` (4 passed)
+- `tests/App.test.jsx` (5 passed)
   - Unauthenticated users render the Sign In screen
   - Upcoming events display with INR (`₹`) pricing; `Sold Out` and `Past Event` buttons are disabled; booking modal increments ticket count and posts to `/api/events/:id/book`
   - `My Bookings` displays confirmed tickets and cancels via `POST /api/bookings/:id/cancel`
   - Admin users see the `Admin` tab and `Create New Event` panel
+  - Expandable floating left pill sidebar expands and collapses cleanly

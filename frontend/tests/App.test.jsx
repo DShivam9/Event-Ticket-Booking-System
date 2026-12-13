@@ -190,7 +190,7 @@ describe("Event Ticket Booking SPA", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /my bookings/i }));
+    await user.click(screen.getAllByRole("button", { name: /my bookings/i })[0]);
 
     await waitFor(() => {
       expect(screen.getByText("Indie Concert")).toBeInTheDocument();
@@ -216,11 +216,38 @@ describe("Event Ticket Booking SPA", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const adminButton = await screen.findByRole("button", { name: /^admin$/i });
-    await user.click(adminButton);
+    const adminButtons = await screen.findAllByRole("button", { name: /^admin$/i });
+    await user.click(adminButtons[0]);
 
     await waitFor(() => {
       expect(screen.getByText("Create New Event")).toBeInTheDocument();
     });
+  });
+
+  it("expands and collapses the floating left pill sidebar", async () => {
+    localStorage.setItem(
+      "event_booking_auth_v1",
+      JSON.stringify({
+        accessToken: "fake-jwt",
+        user: { id: 1, full_name: "Aarav", email: "a@b.com", role: "user" },
+      })
+    );
+
+    global.fetch = vi.fn(() => buildJsonResponse([]));
+    const user = userEvent.setup();
+    render(<App />);
+
+    const expandButton = await screen.findByRole("button", {
+      name: /expand sidebar/i,
+    });
+    expect(expandButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(expandButton);
+
+    const collapseButton = screen.getByRole("button", {
+      name: /collapse sidebar/i,
+    });
+    expect(collapseButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Aarav")).toBeInTheDocument();
   });
 });
