@@ -153,7 +153,7 @@
   }
 
   .view-enter {
-    animation: viewFadeUp 220ms var(--ease-out) both;
+    animation: viewFadeUp 220ms var(--ease-out) backwards;
   }
 
   .card-enter {

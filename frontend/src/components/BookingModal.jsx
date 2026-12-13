@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
 import { formatEventDateTime, formatIndianRupees } from "../utils/formatters.js";
 
@@ -33,9 +34,9 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-[3px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
@@ -136,6 +137,7 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
