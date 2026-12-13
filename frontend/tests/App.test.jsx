@@ -197,6 +197,8 @@ describe("Event Ticket Booking SPA", () => {
     });
 
     await user.click(screen.getByRole("button", { name: /cancel booking/i }));
+    expect(screen.getByText("Cancel this booking?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /yes, cancel booking/i }));
 
     await waitFor(() => {
       expect(screen.getByText("Cancelled")).toBeInTheDocument();
@@ -249,5 +251,28 @@ describe("Event Ticket Booking SPA", () => {
     });
     expect(collapseButton).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Aarav")).toBeInTheDocument();
+  });
+
+  it("asks for confirmation before signing out", async () => {
+    localStorage.setItem(
+      "event_booking_auth_v1",
+      JSON.stringify({
+        accessToken: "fake-jwt",
+        user: { id: 1, full_name: "Aarav", email: "a@b.com", role: "user" },
+      })
+    );
+
+    global.fetch = vi.fn(() => buildJsonResponse([]));
+    const user = userEvent.setup();
+    render(<App />);
+
+    const signOutButtons = await screen.findAllByRole("button", {
+      name: /sign out/i,
+    });
+    await user.click(signOutButtons[0]);
+
+    expect(screen.getByText("Sign out of EventPass?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /stay signed in/i }));
+    expect(screen.queryByText("Sign out of EventPass?")).not.toBeInTheDocument();
   });
 });
