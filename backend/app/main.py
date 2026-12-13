@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api.auth_routes import auth_router
 from app.api.booking_routes import booking_router
@@ -37,6 +38,7 @@ def create_application() -> FastAPI:
         if origin.strip()
     ]
 
+    application.add_middleware(GZipMiddleware, minimum_size=500)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,

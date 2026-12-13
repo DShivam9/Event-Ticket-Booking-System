@@ -1,17 +1,25 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models.event_model import EventCategory
+
+CleanCodeString = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=64)
+]
+CleanTextString = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)
+]
 
 
 class CreateEventRequest(BaseModel):
     """Payload for creating a new event listing."""
 
-    event_code: str = Field(min_length=2, max_length=64)
-    name: str = Field(min_length=2, max_length=200)
-    venue: str = Field(min_length=2, max_length=200)
+    event_code: CleanCodeString
+    name: CleanTextString
+    venue: CleanTextString
     category: EventCategory
     date_time: datetime
     ticket_price: Decimal = Field(ge=0, decimal_places=2)
@@ -21,9 +29,9 @@ class CreateEventRequest(BaseModel):
 class UpdateEventRequest(BaseModel):
     """Payload for updating an existing event listing."""
 
-    event_code: str | None = Field(default=None, min_length=2, max_length=64)
-    name: str | None = Field(default=None, min_length=2, max_length=200)
-    venue: str | None = Field(default=None, min_length=2, max_length=200)
+    event_code: CleanCodeString | None = None
+    name: CleanTextString | None = None
+    venue: CleanTextString | None = None
     category: EventCategory | None = None
     date_time: datetime | None = None
     ticket_price: Decimal | None = Field(default=None, ge=0, decimal_places=2)

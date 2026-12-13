@@ -60,7 +60,9 @@ class BookingService:
         self.session.add(new_booking)
         self.session.commit()
         self.session.refresh(new_booking)
-        return self._get_booking_with_event(new_booking.id)
+        self.session.refresh(event_record)
+        new_booking.event = event_record
+        return new_booking
 
     def add_seats(self, event_id: int, seats_to_add: int) -> EventListing:
         """Increase available seats for an event inside a row-locked transaction."""
@@ -137,14 +139,7 @@ class BookingService:
         booking_record.status = BookingStatus.CANCELLED
         event_record.seats_available += booking_record.tickets
         self.session.commit()
-        return self._get_booking_with_event(booking_record.id)
-
-    def _get_booking_with_event(self, booking_id: int) -> TicketBooking:
-        """Load a booking together with its related event."""
-        booking_record = self.session.scalar(
-            select(TicketBooking)
-            .options(joinedload(TicketBooking.event))
-            .where(TicketBooking.id == booking_id)
-        )
-        assert booking_record is not None
+        self.session.refresh(booking_record)
+        self.session.refresh(event_record)
+        booking_record.event = event_record
         return booking_record

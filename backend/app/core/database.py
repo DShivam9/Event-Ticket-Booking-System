@@ -10,7 +10,12 @@ class BaseDatabaseModel(DeclarativeBase):
 
 
 settings = get_application_settings()
-database_engine = create_engine(settings.database_url, pool_pre_ping=True)
+database_engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    pool_size=10,
+    max_overflow=20,
+)
 DatabaseSessionFactory = sessionmaker(
     bind=database_engine,
     autocommit=False,

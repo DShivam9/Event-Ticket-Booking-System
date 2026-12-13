@@ -33,9 +33,14 @@ class EventListing(BaseDatabaseModel):
     venue: Mapped[str] = mapped_column(String(200), nullable=False)
     category: Mapped[EventCategory] = mapped_column(
         SqlEnum(EventCategory, name="event_category_enum"),
+        index=True,
         nullable=False,
     )
-    date_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    date_time: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        index=True,
+        nullable=False,
+    )
     ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     seats_available: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

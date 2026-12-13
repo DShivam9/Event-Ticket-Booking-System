@@ -56,6 +56,17 @@ class EventService:
         max_price: Decimal | None = None,
     ) -> list[EventListing]:
         """Search across all events (including past events) using optional filters."""
+        if min_price is not None and max_price is not None and min_price > max_price:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Minimum price cannot exceed maximum price.",
+            )
+        if min_date is not None and max_date is not None and min_date > max_date:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Start date cannot be after end date.",
+            )
+
         statement = self._build_search_query(
             name=name,
             venue=venue,
@@ -90,7 +101,18 @@ class EventService:
 
     def delete_event(self, event_id: int) -> None:
         """Delete an event only if it has no confirmed bookings."""
-        event_record = self.get_event_or_404(event_id)
+        # Lock event row so a concurrent booking cannot slip in before delete.
+        event_record = self.session.scalar(
+            select(EventListing)
+            .where(EventListing.id == event_id)
+            .with_for_update()
+        )
+        if event_record is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Event not found.",
+            )
+
         has_confirmed_booking = self.session.scalar(
             select(TicketBooking.id).where(
                 TicketBooking.event_id == event_id,
