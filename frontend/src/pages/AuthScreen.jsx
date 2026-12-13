@@ -25,7 +25,9 @@ export function AuthScreen() {
         await login(email, password);
       }
     } catch (error) {
-      setErrorMessage(error.message || "Authentication failed. Please try again.");
+      setErrorMessage(
+        error.message || "Authentication failed. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -33,16 +35,16 @@ export function AuthScreen() {
 
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md liquid-glass-surface rounded-3xl p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">
-            <Ticket className="h-6 w-6" />
+      <div className="w-full max-w-md liquid-glass-surface rounded-[28px] p-7">
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/[0.08] border border-white/10 text-[#f5f2eb]">
+            <Ticket className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-white">
               {isRegisterMode ? "Create your account" : "Welcome to EventPass"}
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-zinc-400 mt-0.5">
               {isRegisterMode
                 ? "Register once to browse events and reserve seats."
                 : "Sign in to explore upcoming events and manage bookings."}
@@ -50,7 +52,7 @@ export function AuthScreen() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-black/30 p-1 mb-6 border border-white/5">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-black/35 p-1.5 mb-6 border border-white/10">
           <button
             type="button"
             onClick={() => {
@@ -59,8 +61,8 @@ export function AuthScreen() {
             }}
             className={
               !isRegisterMode
-                ? "rounded-xl bg-white/15 py-2 text-xs font-semibold text-white transition"
-                : "rounded-xl py-2 text-xs font-medium text-zinc-400 hover:text-white transition"
+                ? "rounded-xl bg-white/15 min-h-[40px] text-xs font-semibold text-white transition-[background-color,color] duration-150"
+                : "rounded-xl min-h-[40px] text-xs font-medium text-zinc-400 hover:text-white transition-[background-color,color] duration-150"
             }
           >
             Sign In
@@ -73,8 +75,8 @@ export function AuthScreen() {
             }}
             className={
               isRegisterMode
-                ? "rounded-xl bg-white/15 py-2 text-xs font-semibold text-white transition"
-                : "rounded-xl py-2 text-xs font-medium text-zinc-400 hover:text-white transition"
+                ? "rounded-xl bg-white/15 min-h-[40px] text-xs font-semibold text-white transition-[background-color,color] duration-150"
+                : "rounded-xl min-h-[40px] text-xs font-medium text-zinc-400 hover:text-white transition-[background-color,color] duration-150"
             }
           >
             Create Account
@@ -84,7 +86,7 @@ export function AuthScreen() {
         {errorMessage ? (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+            className="mb-5 rounded-2xl border border-rose-400/30 bg-rose-950/40 px-4 py-3 text-xs text-rose-200"
           >
             {errorMessage}
           </div>
@@ -100,7 +102,10 @@ export function AuthScreen() {
                 Full Name
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
+                <User
+                  className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500"
+                  strokeWidth={1.75}
+                />
                 <input
                   id="full-name-input"
                   type="text"
@@ -109,7 +114,7 @@ export function AuthScreen() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Aarav Sharma"
-                  className="w-full rounded-xl border border-white/10 bg-black/40 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-400/50 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/45 pl-10 pr-4 py-2.5 min-h-[44px] text-sm text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
                 />
               </div>
             </div>
@@ -123,7 +128,10 @@ export function AuthScreen() {
               Email Address
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
+              <Mail
+                className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500"
+                strokeWidth={1.75}
+              />
               <input
                 id="email-input"
                 type="email"
@@ -131,7 +139,7 @@ export function AuthScreen() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/10 bg-black/40 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-400/50 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-black/45 pl-10 pr-4 py-2.5 min-h-[44px] text-sm text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
               />
             </div>
           </div>
@@ -144,7 +152,10 @@ export function AuthScreen() {
               Password
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
+              <Lock
+                className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500"
+                strokeWidth={1.75}
+              />
               <input
                 id="password-input"
                 type="password"
@@ -153,7 +164,7 @@ export function AuthScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-white/10 bg-black/40 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-400/50 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-black/45 pl-10 pr-4 py-2.5 min-h-[44px] text-sm text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
               />
             </div>
           </div>
@@ -161,7 +172,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60 transition"
+            className="cta-primary w-full inline-flex items-center justify-center gap-2 rounded-2xl min-h-[44px] px-4 py-2.5 text-sm font-semibold disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/60"
           >
             <span>
               {isSubmitting
@@ -170,7 +181,7 @@ export function AuthScreen() {
                   ? "Create Account & Continue"
                   : "Sign In"}
             </span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </button>
         </form>
       </div>

@@ -35,12 +35,12 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="w-full max-w-md liquid-glass-surface rounded-3xl p-6">
+      <div className="modal-enter w-full max-w-md liquid-glass-surface rounded-[28px] p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h2
@@ -55,13 +55,13 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
             type="button"
             onClick={onClose}
             aria-label="Close booking dialog"
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-[background-color,color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-black/30 p-4 mb-5 space-y-1 text-xs text-zinc-300">
+        <div className="rounded-2xl border border-white/10 bg-black/35 p-4 mb-5 space-y-1.5 text-xs text-zinc-300">
           <p>
             <span className="text-zinc-400">Venue:</span> {eventItem.venue}
           </p>
@@ -69,16 +69,15 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
             <span className="text-zinc-400">Date:</span>{" "}
             {formatEventDateTime(eventItem.date_time)}
           </p>
-          <p>
-            <span className="text-zinc-400">Seats remaining:</span>{" "}
-            {maxSeats}
+          <p className="tabular-nums">
+            <span className="text-zinc-400">Seats remaining:</span> {maxSeats}
           </p>
         </div>
 
         {errorMessage ? (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+            className="mb-4 rounded-2xl border border-rose-400/30 bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-200"
           >
             {errorMessage}
           </div>
@@ -89,15 +88,15 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
             <label className="block text-xs font-medium text-zinc-300 mb-2">
               How many tickets?
             </label>
-            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 px-4 py-2.5">
+            <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 p-2">
               <button
                 type="button"
                 onClick={decreaseCount}
                 disabled={ticketCount <= 1}
                 aria-label="Decrease ticket count"
-                className="rounded-lg border border-white/10 bg-white/5 p-2 text-white hover:bg-white/15 disabled:opacity-40 transition"
+                className="cta-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-40"
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
               <span
@@ -112,9 +111,9 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
                 onClick={increaseCount}
                 disabled={ticketCount >= maxSeats}
                 aria-label="Increase ticket count"
-                className="rounded-lg border border-white/10 bg-white/5 p-2 text-white hover:bg-white/15 disabled:opacity-40 transition"
+                className="cta-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-40"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -122,7 +121,7 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
           <div className="flex items-center justify-between border-t border-white/10 pt-4">
             <div>
               <p className="text-xs text-zinc-400">Total Amount</p>
-              <p className="text-xl font-semibold text-emerald-300">
+              <p className="text-xl font-semibold text-[#f5f2eb] tabular-nums">
                 {formatIndianRupees(totalBookingPrice)}
               </p>
             </div>
@@ -130,7 +129,7 @@ export function BookingModal({ eventItem, onClose, onConfirmBooking }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-60 transition"
+              className="cta-primary rounded-2xl min-h-[44px] px-5 py-2.5 text-sm font-semibold disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/60"
             >
               {isSubmitting ? "Booking..." : "Confirm Booking"}
             </button>

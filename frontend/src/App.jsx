@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { NavigationHeader } from "./components/NavigationHeader.jsx";
+import { FloatingSideRail } from "./components/FloatingSideRail.jsx";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { AuthScreen } from "./pages/AuthScreen.jsx";
 import { EventsDashboard } from "./pages/EventsDashboard.jsx";
@@ -40,7 +40,7 @@ function MainApplicationShell() {
         <LiquidGlassBackdrop />
       </Suspense>
 
-      <NavigationHeader
+      <FloatingSideRail
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         currentUser={currentUser}
@@ -51,13 +51,16 @@ function MainApplicationShell() {
         }}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-24 md:pl-28 md:pr-8 md:pb-12">
         {statusBanner ? (
           <div
             role="status"
-            className="mb-6 flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 px-4 py-3 text-xs font-medium text-emerald-200"
+            className="toast-enter mb-6 flex items-center gap-2.5 rounded-2xl border border-amber-200/25 bg-[#1b1917]/90 px-4 py-3 text-xs font-medium text-[#f5f2eb] backdrop-blur-xl"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-amber-200"
+              strokeWidth={1.75}
+            />
             <span>{statusBanner}</span>
           </div>
         ) : null}
@@ -79,7 +82,7 @@ function MainApplicationShell() {
         {activeTab === "admin" && isAdmin ? (
           <Suspense
             fallback={
-              <div className="liquid-glass-surface h-48 rounded-2xl animate-pulse" />
+              <div className="liquid-glass-surface h-48 rounded-3xl animate-pulse" />
             }
           >
             <AdminEventPanel onActionMessage={showStatusBanner} />
