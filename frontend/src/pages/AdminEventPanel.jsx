@@ -7,6 +7,7 @@ import {
   searchEventsByFilters,
   updateExistingEvent,
 } from "../api/apiClient.js";
+import { ConfirmActionModal } from "../components/ConfirmActionModal.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatEventDateTime, formatIndianRupees } from "../utils/formatters.js";
 
@@ -39,6 +40,8 @@ export default function AdminEventPanel({ onActionMessage }) {
   const [formValues, setFormValues] = useState(INITIAL_EVENT_FORM);
   const [editingEventId, setEditingEventId] = useState(null);
   const [seatAdditions, setSeatAdditions] = useState({});
+  const [eventPendingDelete, setEventPendingDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -134,33 +137,44 @@ export default function AdminEventPanel({ onActionMessage }) {
     }
   };
 
-  const handleDeleteEvent = async (eventId) => {
+  const handleConfirmDeleteEvent = async () => {
+    if (!eventPendingDelete) {
+      return;
+    }
+    setIsDeleting(true);
     setErrorMessage("");
     try {
-      await deleteExistingEvent(eventId, accessToken);
+      await deleteExistingEvent(eventPendingDelete.id, accessToken);
+      setEventPendingDelete(null);
       if (onActionMessage) {
         onActionMessage("Event deleted.");
       }
       await loadAllEvents();
     } catch (error) {
       setErrorMessage(error.message || "Unable to delete event.");
+      setEventPendingDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
     <section className="space-y-6">
-      <div className="liquid-glass-surface rounded-3xl p-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">
+      <div className="liquid-glass-surface rounded-3xl p-6 sm:p-7">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300/80 mb-1">
+          Organizer Console
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
           {editingEventId !== null ? "Edit Event" : "Create New Event"}
         </h1>
-        <p className="text-xs text-zinc-400 mt-1 mb-6">
+        <p className="text-xs text-zinc-200/80 mt-1.5 mb-6">
           Manage event listings, ticket pricing in INR (₹), and seat inventory.
         </p>
 
         {errorMessage ? (
           <div
             role="alert"
-            className="mb-5 rounded-2xl border border-rose-400/30 bg-rose-950/40 px-4 py-3 text-xs text-rose-200"
+            className="mb-5 rounded-2xl border border-rose-300/30 bg-rose-950/45 px-4 py-3 text-xs text-rose-100"
           >
             {errorMessage}
           </div>
@@ -173,7 +187,7 @@ export default function AdminEventPanel({ onActionMessage }) {
           <div className="lg:col-span-3">
             <label
               htmlFor="admin-event-code"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Event Code
             </label>
@@ -184,14 +198,14 @@ export default function AdminEventPanel({ onActionMessage }) {
               placeholder="EVT-101"
               value={formValues.event_code}
               onChange={(e) => handleFieldChange("event_code", e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs"
             />
           </div>
 
           <div className="lg:col-span-5">
             <label
               htmlFor="admin-event-name"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Event Name
             </label>
@@ -202,14 +216,14 @@ export default function AdminEventPanel({ onActionMessage }) {
               placeholder="Arijit Singh Live"
               value={formValues.name}
               onChange={(e) => handleFieldChange("name", e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs"
             />
           </div>
 
           <div className="lg:col-span-4">
             <label
               htmlFor="admin-event-venue"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Venue
             </label>
@@ -220,14 +234,14 @@ export default function AdminEventPanel({ onActionMessage }) {
               placeholder="DY Patil Stadium, Mumbai"
               value={formValues.venue}
               onChange={(e) => handleFieldChange("venue", e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white placeholder-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs"
             />
           </div>
 
           <div className="lg:col-span-3">
             <label
               htmlFor="admin-event-category"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Category
             </label>
@@ -236,20 +250,20 @@ export default function AdminEventPanel({ onActionMessage }) {
               value={formValues.category}
               onChange={(e) => handleFieldChange("category", e.target.value)}
               aria-label="Event category"
-              className="w-full rounded-xl border border-white/10 bg-zinc-900 px-3.5 py-2.5 min-h-[42px] text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs bg-zinc-950/85"
             >
-              <option value="concert">Concert</option>
-              <option value="conference">Conference</option>
-              <option value="sports">Sports</option>
-              <option value="theatre">Theatre</option>
-              <option value="other">Other</option>
+              <option value="concert" className="bg-zinc-950 text-white">Concert</option>
+              <option value="conference" className="bg-zinc-950 text-white">Conference</option>
+              <option value="sports" className="bg-zinc-950 text-white">Sports</option>
+              <option value="theatre" className="bg-zinc-950 text-white">Theatre</option>
+              <option value="other" className="bg-zinc-950 text-white">Other</option>
             </select>
           </div>
 
           <div className="lg:col-span-4">
             <label
               htmlFor="admin-event-datetime"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Date &amp; Time
             </label>
@@ -260,14 +274,14 @@ export default function AdminEventPanel({ onActionMessage }) {
               aria-label="Event date and time"
               value={formValues.date_time}
               onChange={(e) => handleFieldChange("date_time", e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs"
             />
           </div>
 
           <div className="lg:col-span-3">
             <label
               htmlFor="admin-event-price"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Price (₹)
             </label>
@@ -280,14 +294,14 @@ export default function AdminEventPanel({ onActionMessage }) {
               placeholder="2499"
               value={formValues.ticket_price}
               onChange={(e) => handleFieldChange("ticket_price", e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white placeholder-zinc-500 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs tabular-nums"
             />
           </div>
 
           <div className="lg:col-span-2">
             <label
               htmlFor="admin-event-seats"
-              className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5"
+              className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300 mb-1.5"
             >
               Seats
             </label>
@@ -301,7 +315,7 @@ export default function AdminEventPanel({ onActionMessage }) {
               onChange={(e) =>
                 handleFieldChange("seats_available", e.target.value)
               }
-              className="w-full rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 min-h-[42px] text-xs text-white placeholder-zinc-500 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 min-h-[42px] text-xs tabular-nums"
             />
           </div>
 
@@ -326,35 +340,33 @@ export default function AdminEventPanel({ onActionMessage }) {
       </div>
 
       <div className="liquid-glass-surface rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-white">
-            Manage Events ({eventsList.length})
-          </h2>
-        </div>
+        <h2 className="text-base font-semibold text-white">
+          Manage Events ({eventsList.length})
+        </h2>
 
         {isLoading ? (
-          <p className="text-xs text-zinc-400">Loading events...</p>
+          <p className="text-xs text-zinc-300">Loading events...</p>
         ) : eventsList.length === 0 ? (
-          <p className="text-xs text-zinc-400">No events created yet.</p>
+          <p className="text-xs text-zinc-300">No events created yet.</p>
         ) : (
           <div className="space-y-3">
             {eventsList.map((eventItem) => (
               <div
                 key={eventItem.id}
-                className="rounded-2xl border border-white/10 bg-black/35 p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+                className="rounded-2xl border border-white/15 bg-black/25 p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div>
                   <p className="text-sm font-semibold text-white">
                     {eventItem.name}{" "}
-                    <span className="ml-1.5 text-xs font-mono text-zinc-400">
+                    <span className="ml-1.5 text-xs font-mono text-zinc-300/80">
                       ({eventItem.event_code})
                     </span>
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                  <p className="text-xs text-zinc-300/90 mt-0.5 tabular-nums">
                     {eventItem.venue} ·{" "}
                     {formatEventDateTime(eventItem.date_time)} ·{" "}
                     {formatIndianRupees(eventItem.ticket_price)} ·{" "}
-                    <span className="text-zinc-200 font-medium">
+                    <span className="text-white font-medium">
                       {eventItem.seats_available} seats
                     </span>
                   </p>
@@ -374,7 +386,7 @@ export default function AdminEventPanel({ onActionMessage }) {
                           [eventItem.id]: e.target.value,
                         }))
                       }
-                      className="w-20 rounded-xl border border-white/10 bg-black/45 px-2.5 py-1.5 min-h-[38px] text-xs text-white placeholder-zinc-500 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/50"
+                      className="glass-input w-20 rounded-xl px-2.5 py-1.5 min-h-[38px] text-xs tabular-nums"
                     />
                     <button
                       type="button"
@@ -397,7 +409,7 @@ export default function AdminEventPanel({ onActionMessage }) {
 
                   <button
                     type="button"
-                    onClick={() => handleDeleteEvent(eventItem.id)}
+                    onClick={() => setEventPendingDelete(eventItem)}
                     className="cta-danger inline-flex items-center gap-1 rounded-xl min-h-[38px] px-3 py-1.5 text-xs font-medium"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -409,6 +421,22 @@ export default function AdminEventPanel({ onActionMessage }) {
           </div>
         )}
       </div>
+
+      <ConfirmActionModal
+        isOpen={Boolean(eventPendingDelete)}
+        title="Delete this event?"
+        description={
+          eventPendingDelete
+            ? `This permanently deletes "${eventPendingDelete.name}" (${eventPendingDelete.event_code}). Events with confirmed bookings cannot be deleted.`
+            : ""
+        }
+        confirmLabel="Yes, Delete Event"
+        cancelLabel="Keep Event"
+        tone="danger"
+        isProcessing={isDeleting}
+        onCancel={() => setEventPendingDelete(null)}
+        onConfirm={handleConfirmDeleteEvent}
+      />
     </section>
   );
 }
