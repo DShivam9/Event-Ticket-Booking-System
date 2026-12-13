@@ -9,12 +9,23 @@ class BaseDatabaseModel(DeclarativeBase):
     """Base class for all SQLAlchemy ORM models."""
 
 
+def normalize_database_url(raw_url: str) -> str:
+    """Ensure SQLAlchemy uses the psycopg3 driver for standard Postgres URIs."""
+    if raw_url.startswith("postgres://"):
+        return raw_url.replace("postgres://", "postgresql+psycopg://", 1)
+    if raw_url.startswith("postgresql://"):
+        return raw_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return raw_url
+
+
 settings = get_application_settings()
 database_engine = create_engine(
-    settings.database_url,
+    normalize_database_url(settings.database_url),
     pool_pre_ping=True,
     pool_size=10,
     max_overflow=20,
+    # Disable psycopg3 prepared statements for Supabase/PgBouncer transaction poolers.
+    connect_args={"prepare_threshold": None},
 )
 DatabaseSessionFactory = sessionmaker(
     bind=database_engine,
