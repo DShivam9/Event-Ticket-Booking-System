@@ -1,7 +1,21 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_application_settings
+from app.core.database import BaseDatabaseModel, DatabaseSessionFactory, database_engine
+from app.models import booking_model, event_model, user_model  # noqa: F401
+from app.services.admin_seed_service import seed_default_admin_user
+
+
+@asynccontextmanager
+async def application_lifespan(_app: FastAPI):
+    """Ensure database tables and the default admin account exist on startup."""
+    BaseDatabaseModel.metadata.create_all(bind=database_engine)
+    with DatabaseSessionFactory() as session:
+        seed_default_admin_user(session)
+    yield
 
 
 def create_application() -> FastAPI:
@@ -11,6 +25,7 @@ def create_application() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version="1.0.0",
+        lifespan=application_lifespan,
     )
 
     allowed_origins = [

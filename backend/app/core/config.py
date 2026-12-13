@@ -7,6 +7,9 @@ class ApplicationSettings(BaseSettings):
 
     app_name: str = "Event Ticket Booking System"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/event_ticket_booking"
+    test_database_url: str = (
+        "postgresql+psycopg://postgres:postgres@localhost:5432/event_ticket_booking_test"
+    )
     jwt_secret_key: str = "replace-with-a-strong-random-secret-key"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 1440
