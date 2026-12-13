@@ -4,7 +4,7 @@
 
 | Suite | Framework | Total Tests | Passed | Failed | Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Backend API** | Pytest + PostgreSQL | 20 | 20 | 0 | **96%** (`476` stmts, `19` missed) |
+| **Backend API** | Pytest + PostgreSQL | 21 | 21 | 0 | **96%** (`492` stmts, `19` missed) |
 | **Frontend SPA** | Vitest + React Testing Library | 6 | 6 | 0 | — |
 | **End-to-End Browser QA** | Chrome DevTools (Live) | 5 flows | 5 | 0 | `52/52` network requests `200`/`201`, 0 404s |
 
@@ -21,7 +21,7 @@ Executed against an isolated PostgreSQL test database (`event_ticket_booking_tes
   - Invalid password rejection (`401 Unauthorized`)
   - Seeded administrator login
   - Protected `/api/auth/me` token validation
-- `tests/test_events_api.py` (8 passed)
+- `tests/test_events_api.py` (9 passed)
   - JWT protection on all `/api/events*` endpoints
   - Admin-only guard (`403 Forbidden` for standard users)
   - Duplicate `event_code` rejection (`409 Conflict`)
