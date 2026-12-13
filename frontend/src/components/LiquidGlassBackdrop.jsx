@@ -1,105 +1,134 @@
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import dashboardBackgroundUrl from "../assets/dashboard-bg.webp";
+
+const VERTEX_SHADER_SOURCE = `
+  attribute vec2 a_position;
+  varying vec2 v_uv;
+  void main() {
+    v_uv = a_position * 0.5 + 0.5;
+    gl_Position = vec4(a_position, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER_SOURCE = `
+  precision mediump float;
+  varying vec2 v_uv;
+  uniform float u_time;
+  uniform vec2 u_resolution;
+  uniform vec2 u_pointer;
+
+  void main() {
+    vec2 uv = v_uv;
+    vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
+    vec2 p = (uv - 0.5) * aspect;
+    vec2 pointer = (u_pointer - 0.5) * aspect;
+
+    // Gentle fluid wave interference for liquid-glass refraction sheen.
+    float waveA = sin(p.x * 2.6 + u_time * 0.35) * cos(p.y * 2.2 - u_time * 0.28);
+    float waveB = sin((p.x + p.y) * 3.1 - u_time * 0.24);
+    float fluid = (waveA + waveB) * 0.5;
+
+    float pointerDist = length(p - pointer);
+    float pointerGlow = exp(-pointerDist * 2.6) * 0.14;
+
+    float specularBand = smoothstep(0.32, 0.88, fluid) * 0.085;
+    vec3 glassTint = vec3(0.96, 0.88, 0.85) * (specularBand + pointerGlow);
+    vec3 warmDepth = vec3(0.55, 0.16, 0.18) * smoothstep(-0.4, 0.7, fluid) * 0.08;
+
+    float alpha = clamp(specularBand + pointerGlow + 0.04, 0.0, 0.24);
+    gl_FragColor = vec4(glassTint + warmDepth, alpha);
+  }
+`;
+
+function compileShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) {
+    return null;
+  }
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
 
 export default function LiquidGlassBackdrop() {
-  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
-    const containerElement = containerRef.current;
-    if (!containerElement) {
+    const canvas = canvasRef.current;
+    if (!canvas) {
       return undefined;
     }
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      return undefined;
-    }
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      window.innerWidth / Math.max(window.innerHeight, 1),
-      0.1,
-      100
-    );
-    camera.position.set(0, 0, 7.5);
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    containerElement.appendChild(renderer.domElement);
-
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.9);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0x34d399, 2.4);
-    keyLight.position.set(4, 5, 6);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 2.0);
-    rimLight.position.set(-5, -3, 4);
-    scene.add(rimLight);
-
-    // Subtle glowing orbs behind the glass to create real refraction depth.
-    const emeraldOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(1.6, 32, 32),
-      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.32 })
-    );
-    emeraldOrb.position.set(-2.4, 1.1, -2.5);
-    scene.add(emeraldOrb);
-
-    const cyanOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(1.9, 32, 32),
-      new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.25 })
-    );
-    cyanOrb.position.set(2.6, -1.2, -3.0);
-    scene.add(cyanOrb);
-
-    // Refractive liquid glass torus knot with organic vertex motion.
-    const glassGeometry = new THREE.IcosahedronGeometry(2.05, 5);
-    const basePositions = new Float32Array(
-      glassGeometry.attributes.position.array
-    );
-
-    const liquidGlassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xe2e8f0,
-      transmission: 0.94,
-      opacity: 1,
-      transparent: true,
-      roughness: 0.08,
-      metalness: 0.02,
-      ior: 1.45,
-      thickness: 1.5,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      attenuationColor: new THREE.Color(0x0f172a),
-      attenuationDistance: 2.8,
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: true,
+      powerPreference: "high-performance",
     });
 
-    const liquidGlassMesh = new THREE.Mesh(glassGeometry, liquidGlassMaterial);
-    scene.add(liquidGlassMesh);
+    if (!gl) {
+      return undefined;
+    }
 
-    const pointerTarget = { x: 0, y: 0 };
+    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
+    const fragmentShader = compileShader(
+      gl,
+      gl.FRAGMENT_SHADER,
+      FRAGMENT_SHADER_SOURCE
+    );
+    if (!vertexShader || !fragmentShader) {
+      return undefined;
+    }
+
+    const program = gl.createProgram();
+    if (!program) {
+      return undefined;
+    }
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return undefined;
+    }
+
+    const quadBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const positionLocation = gl.getAttribLocation(program, "a_position");
+    const timeLocation = gl.getUniformLocation(program, "u_time");
+    const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
+    const pointerLocation = gl.getUniformLocation(program, "u_pointer");
+
+    const pointerTarget = { x: 0.5, y: 0.5 };
+    const pointerCurrent = { x: 0.5, y: 0.5 };
+
     const handlePointerMove = (event) => {
-      pointerTarget.x = (event.clientX / window.innerWidth - 0.5) * 0.6;
-      pointerTarget.y = (event.clientY / window.innerHeight - 0.5) * -0.6;
+      pointerTarget.x = event.clientX / Math.max(window.innerWidth, 1);
+      pointerTarget.y = 1.0 - event.clientY / Math.max(window.innerHeight, 1);
     };
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
     const handleResize = () => {
-      const width = window.innerWidth;
-      const height = Math.max(window.innerHeight, 1);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.floor(window.innerWidth * pixelRatio);
+      const height = Math.floor(Math.max(window.innerHeight, 1) * pixelRatio);
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
     };
+
+    handleResize();
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
 
     const prefersReducedMotion =
@@ -107,40 +136,33 @@ export default function LiquidGlassBackdrop() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let animationFrameId = null;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
-    const renderScene = () => {
-      const elapsed = clock.getElapsedTime();
-      const positionAttr = glassGeometry.attributes.position;
+    const renderFrame = (now) => {
+      const elapsedSeconds = (now - startTime) * 0.001;
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.08;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.08;
 
-      for (let index = 0; index < positionAttr.count; index += 1) {
-        const bx = basePositions[index * 3];
-        const by = basePositions[index * 3 + 1];
-        const bz = basePositions[index * 3 + 2];
-        const wave =
-          Math.sin(bx * 1.4 + elapsed * 0.9) *
-          Math.cos(by * 1.4 + elapsed * 0.7) *
-          0.11;
-        const scale = 1 + wave;
-        positionAttr.setXYZ(index, bx * scale, by * scale, bz * scale);
-      }
-      positionAttr.needsUpdate = true;
-      glassGeometry.computeVertexNormals();
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
 
-      liquidGlassMesh.rotation.y = elapsed * 0.14 + pointerTarget.x * 0.35;
-      liquidGlassMesh.rotation.x = elapsed * 0.09 + pointerTarget.y * 0.35;
+      gl.enableVertexAttribArray(positionLocation);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-      emeraldOrb.position.y = 1.1 + Math.sin(elapsed * 0.6) * 0.35;
-      cyanOrb.position.y = -1.2 + Math.cos(elapsed * 0.5) * 0.35;
+      gl.uniform1f(timeLocation, elapsedSeconds);
+      gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
+      gl.uniform2f(pointerLocation, pointerCurrent.x, pointerCurrent.y);
 
-      renderer.render(scene, camera);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       if (!prefersReducedMotion) {
-        animationFrameId = window.requestAnimationFrame(renderScene);
+        animationFrameId = window.requestAnimationFrame(renderFrame);
       }
     };
 
-    renderScene();
+    animationFrameId = window.requestAnimationFrame(renderFrame);
 
     return () => {
       if (animationFrameId !== null) {
@@ -148,26 +170,25 @@ export default function LiquidGlassBackdrop() {
       }
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", handleResize);
-
-      glassGeometry.dispose();
-      liquidGlassMaterial.dispose();
-      emeraldOrb.geometry.dispose();
-      emeraldOrb.material.dispose();
-      cyanOrb.geometry.dispose();
-      cyanOrb.material.dispose();
-      renderer.dispose();
-
-      if (renderer.domElement.parentNode === containerElement) {
-        containerElement.removeChild(renderer.domElement);
-      }
+      gl.deleteBuffer(quadBuffer);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
+      gl.deleteProgram(program);
     };
   }, []);
 
   return (
     <div
-      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.12),_transparent_50%),radial-gradient(circle_at_bottom_right,_rgba(14,165,233,0.12),_transparent_45%)]"
-    />
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-obsidian"
+    >
+      <img
+        src={dashboardBackgroundUrl}
+        alt=""
+        className="h-full w-full object-cover object-center opacity-55 scale-[1.02]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#07080c]/70 via-[#07080c]/55 to-[#07080c]/88" />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+    </div>
   );
 }
