@@ -212,3 +212,15 @@ def test_search_events_rejects_inverted_price_range(
         headers=user_auth_headers,
     )
     assert response.status_code == 400
+
+
+def test_seed_default_events_creates_all_categories_once(database_session) -> None:
+    from app.services.event_seed_service import seed_default_events
+
+    first_seed = seed_default_events(database_session)
+    assert len(first_seed) == 6
+    categories = {event.category.value for event in first_seed}
+    assert categories == {"concert", "conference", "sports", "theatre", "other"}
+
+    second_seed = seed_default_events(database_session)
+    assert second_seed == []
