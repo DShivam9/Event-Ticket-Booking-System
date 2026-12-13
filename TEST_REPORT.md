@@ -4,8 +4,8 @@
 
 | Suite | Framework | Total Tests | Passed | Failed | Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Backend API** | Pytest + PostgreSQL | 18 | 18 | 0 | **96%** (`467` stmts, `17` missed) |
-| **Frontend SPA** | Vitest + React Testing Library | 5 | 5 | 0 | — |
+| **Backend API** | Pytest + PostgreSQL | 20 | 20 | 0 | **96%** (`476` stmts, `19` missed) |
+| **Frontend SPA** | Vitest + React Testing Library | 6 | 6 | 0 | — |
 | **End-to-End Browser QA** | Chrome DevTools (Live) | 5 flows | 5 | 0 | `52/52` network requests `200`/`201`, 0 404s |
 
 ---
@@ -21,7 +21,7 @@ Executed against an isolated PostgreSQL test database (`event_ticket_booking_tes
   - Invalid password rejection (`401 Unauthorized`)
   - Seeded administrator login
   - Protected `/api/auth/me` token validation
-- `tests/test_events_api.py` (6 passed)
+- `tests/test_events_api.py` (8 passed)
   - JWT protection on all `/api/events*` endpoints
   - Admin-only guard (`403 Forbidden` for standard users)
   - Duplicate `event_code` rejection (`409 Conflict`)
@@ -66,9 +66,10 @@ TOTAL                                  467     17    96%
 
 ## Frontend Test Suite (`vitest run`)
 
-- `tests/App.test.jsx` (5 passed)
+- `tests/App.test.jsx` (6 passed)
   - Unauthenticated users render the Sign In screen
   - Upcoming events display with INR (`₹`) pricing; `Sold Out` and `Past Event` buttons are disabled; booking modal increments ticket count and posts to `/api/events/:id/book`
-  - `My Bookings` displays confirmed tickets and cancels via `POST /api/bookings/:id/cancel`
+  - `My Bookings` displays confirmed tickets and opens double-check confirmation before cancelling via `POST /api/bookings/:id/cancel`
   - Admin users see the `Admin` tab and `Create New Event` panel
   - Expandable floating left pill sidebar expands and collapses cleanly
+  - Sign Out prompts confirmation modal before clearing session
