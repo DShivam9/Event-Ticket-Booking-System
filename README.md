@@ -1,6 +1,13 @@
 # Event Ticket Booking System (EventPass)
 
-A full-stack Event Ticket Booking System built with **Test-Driven Development (TDD)**, featuring a **FastAPI + PostgreSQL** REST API and a **React + Tailwind CSS + Three.js WebGL** Single-Page Application with real refractive liquid glass visuals.
+A full-stack Event Ticket Booking System built with **Test-Driven Development (TDD)**, featuring a **FastAPI + PostgreSQL** REST API and a **React + Tailwind CSS + WebGL** Single-Page Application with refractive liquid glass visuals.
+
+## Live Deployment
+
+- **Frontend (Vercel)**: https://event-ticket-booking-system-fronten-eight.vercel.app/
+- **Backend API (Render)**: https://event-ticket-booking-system-jmet.onrender.com/
+- **API Docs (Swagger)**: https://event-ticket-booking-system-jmet.onrender.com/docs
+- **GitHub Repository**: https://github.com/DShivam9/Event-Ticket-Booking-System
 
 ---
 
@@ -28,7 +35,7 @@ A full-stack Event Ticket Booking System built with **Test-Driven Development (T
 ## Tech Stack
 
 - **Backend**: Python 3.11+, FastAPI, SQLAlchemy 2.x, PostgreSQL, PyJWT, bcrypt, Pytest
-- **Frontend**: React 19, Vite, Tailwind CSS, Three.js, Lucide Icons, Vitest + React Testing Library
+- **Frontend**: React 19, Vite, Tailwind CSS, WebGL Fragment Shader, Lucide Icons, Vitest + React Testing Library
 
 ---
 
